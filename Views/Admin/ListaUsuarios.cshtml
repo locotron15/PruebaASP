@@ -1,0 +1,181 @@
+@model List<PruebaASP.Models.Usuario>
+@{
+    ViewData["Title"] = "Panel Admin - Lista de Usuarios";
+}
+
+<!-- Cabecera Institucional del Admin -->
+<header class="pcm-header">
+    <div class="logo-container">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="white"/>
+            <path d="M12 14C12 12.8954 12.8954 12 14 12H26C27.1046 12 28 12.8954 28 14V26C28 27.1046 27.1046 28 26 28H14C12.8954 28 12 27.1046 12 26V14Z" fill="#7A0F1A"/>
+            <path d="M16 23L19 17L21 21L24 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="d-flex flex-column text-start">
+            <span class="fw-bold leading-none" style="font-size: 15px; letter-spacing: 0.5px;">CEPLAN</span>
+            <span class="text-white-50" style="font-size: 9px;">Administración de Usuarios</span>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-white text-danger fw-semibold" style="font-size: 12px;">Rol: Administrador</span>
+        <a href="/Login/Logout" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right me-1"></i>Salir</a>
+    </div>
+</header>
+
+<div class="pcm-dashboard">
+    <!-- Menú Lateral (Sidebar) -->
+    <aside class="pcm-sidebar">
+        <button class="pcm-sidebar-btn" title="Menú"><i class="bi bi-list"></i></button>
+        <a href="/Admin/CrearUsuario" class="pcm-sidebar-btn" title="Crear Usuarios"><i class="bi bi-person-plus-fill"></i></a>
+        <a href="/Admin/ListaUsuarios" class="pcm-sidebar-btn active" title="Lista de Usuarios"><i class="bi bi-people-fill"></i></a>
+        <a href="/Login/Logout" class="pcm-sidebar-btn mt-auto" title="Cerrar Sesión"><i class="bi bi-box-arrow-right"></i></a>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="pcm-content">
+        <div class="container-fluid" style="max-width: 1100px;">
+
+            <div class="mb-4 text-start d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h3 class="fw-bold mb-1">Usuarios Registrados</h3>
+                    <p class="text-secondary mb-0" style="font-size: 14px;">Listado de todas las cuentas creadas en el sistema (@Model.Count en total).</p>
+                </div>
+                <a href="/Admin/CrearUsuario" class="btn btn-primary px-3 py-2 fw-semibold" style="border-radius: 8px; background-color: var(--pcm-blue); border-color: var(--pcm-blue);">
+                    <i class="bi bi-person-plus me-1"></i> Nuevo Usuario
+                </a>
+            </div>
+
+            <!-- Notificación AJAX de resultado -->
+            <div id="estadoAlert" class="alert py-2 px-3 mb-3" style="font-size: 13px; display: none; border-radius: 8px;" role="alert"></div>
+
+            @Html.AntiForgeryToken()
+
+            <div class="card profile-card p-3 text-start">
+                <div style="overflow-x: auto;">
+                    <table class="pcm-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellidos</th>
+                                <th>Teléfono</th>
+                                <th>Correo</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">No hay usuarios registrados todavía.</td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var usuario in Model)
+                                {
+                                    <tr>
+                                        <td>@usuario.Nombres</td>
+                                        <td>@usuario.PrimerApellido @usuario.SegundoApellido</td>
+                                        <td>@usuario.TelefonoMovil</td>
+                                        <td>@usuario.CorreoPrincipal</td>
+                                        <td>
+                                            @if (usuario.Rol == "Admin")
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger-emphasis" style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 12px;">Admin</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary-subtle text-primary-emphasis" style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 12px;">Operador</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (usuario.Rol == "Admin")
+                                            {
+                                                <span class="badge-active">Activo</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex align-items-center gap-2 flex-wrap" id="estadoContainer_@usuario.Id">
+                                                    <span id="estadoBadge_@usuario.Id">
+                                                        @if (usuario.Estado == "Activa")
+                                                        {
+                                                            <span class="badge-active">Activo</span>
+                                                        }
+                                                        else if (usuario.Estado == "Pendiente")
+                                                        {
+                                                            <span class="badge-pending">Pendiente</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge-inactive">Inactivo</span>
+                                                        }
+                                                    </span>
+                                                    <select class="form-select form-select-sm" id="estadoSelect_@usuario.Id" style="width: auto; font-size: 12px;">
+                                                        <option value="Activa" selected="@(usuario.Estado == "Activa")">Activo</option>
+                                                        <option value="Inactiva" selected="@(usuario.Estado != "Activa")">Inactivo</option>
+                                                    </select>
+                                                    <button class="btn btn-sm btn-outline-primary" type="button" onclick="cambiarEstado(@usuario.Id)" title="Guardar estado">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        function cambiarEstado(usuarioId) {
+            const select = document.getElementById('estadoSelect_' + usuarioId);
+            const nuevoEstado = select.value;
+            const alertBox = document.getElementById('estadoAlert');
+
+            if (nuevoEstado === 'Inactiva') {
+                const confirmar = confirm('¿Seguro que deseas desactivar a este usuario? Perderá acceso al sistema de inmediato.');
+                if (!confirmar) return;
+            }
+
+            $.ajax({
+                url: '/Admin/CambiarEstado',
+                type: 'POST',
+                data: {
+                    usuarioId: usuarioId,
+                    nuevoEstado: nuevoEstado,
+                    __RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                success: function(response) {
+                    alertBox.className = 'alert py-2 px-3 mb-3 ' + (response.success ? 'alert-success' : 'alert-danger');
+                    alertBox.textContent = response.message;
+                    alertBox.style.display = 'block';
+
+                    if (response.success) {
+                        const badgeSpan = document.getElementById('estadoBadge_' + usuarioId);
+                        badgeSpan.innerHTML = response.estado === 'Activa'
+                            ? '<span class="badge-active">Activo</span>'
+                            : '<span class="badge-inactive">Inactivo</span>';
+                    } else {
+                        // Revertir el select a su estado original si el servidor rechazó el cambio
+                        select.value = select.value === 'Activa' ? 'Inactiva' : 'Activa';
+                    }
+
+                    setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+                },
+                error: function() {
+                    alertBox.className = 'alert py-2 px-3 mb-3 alert-danger';
+                    alertBox.textContent = 'Error de conexión al servidor SQL Server.';
+                    alertBox.style.display = 'block';
+                }
+            });
+        }
+    </script>
+}

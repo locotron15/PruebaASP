@@ -1,0 +1,233 @@
+@{
+    ViewData["Title"] = "Gestión de Usuarios - Iniciar Sesión";
+}
+
+<div class="auth-bg min-vh-100 d-flex flex-column justify-content-between">
+    <!-- Cabecera Institucional (Figma: barra roja solo con ícono de ayuda, sin logo) -->
+    <header class="pcm-header justify-content-end">
+        <a class="help-icon" title="Ayuda">?</a>
+    </header>
+
+    <!-- Cuerpo del Login -->
+    <main class="container my-auto">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5 col-xl-4">
+                
+                <!-- Tarjeta de Login -->
+                <div class="card pcm-card p-4 p-md-5 mb-4">
+                    <form method="post" action="/Login/Autenticar" id="loginForm">
+                        @Html.AntiForgeryToken()
+
+                        <!-- Campo oculto para enviar si es DNI o CE -->
+                        <input type="hidden" name="tipoDocumento" id="tipoDocumentoInput" value="DNI" />
+
+                        <!-- Selector DNI / CE -->
+                        <div class="pcm-tabs-container">
+                            <button type="button" class="pcm-tab-btn active" id="tabDNI" onclick="setDocType('DNI')">DNI</button>
+                            <button type="button" class="pcm-tab-btn" id="tabCE" onclick="setDocType('CE')">CE</button>
+                        </div>
+
+                        <!-- Alertas de Error del Servidor -->
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger py-2 px-3 mb-3 border-0 text-center" style="font-size: 13px; border-radius: 8px;" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["Error"]
+                            </div>
+                        }
+
+                        <!-- Campo Usuario (DNI / CE) -->
+                        <div class="mb-3">
+                            <label for="documento" class="form-label fw-semibold text-secondary" style="font-size: 13px;" id="documentoLabel">Usuario (DNI)</label>
+                            <div class="pcm-input-group">
+                                <i class="bi bi-person"></i>
+                                <input type="text" 
+                                       class="pcm-form-control" 
+                                       id="documento" 
+                                       name="documento" 
+                                       placeholder="Ingresar usuario" 
+                                       required 
+                                       autocomplete="username" />
+                            </div>
+                        </div>
+
+                        <!-- Campo Contraseña -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="password" class="form-label fw-semibold text-secondary mb-0" style="font-size: 13px;">Contraseña</label>
+                            </div>
+                            <div class="pcm-input-group">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" 
+                                       class="pcm-form-control has-toggle" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="Ingresar contraseña" 
+                                       required 
+                                       autocomplete="current-password" />
+                                <button type="button" class="pcm-password-toggle" id="togglePasswordBtn">
+                                    <i class="bi bi-eye" id="passwordEyeIcon"></i>
+                                </button>
+                            </div>
+                            <div class="text-start mt-2">
+                                <a href="#" class="pcm-link">¿Olvidó su contraseña?</a>
+                            </div>
+                        </div>
+
+                        <!-- Botón Ingresar -->
+                        <button type="submit" class="btn-pcm-primary" id="submitBtn" disabled>
+                            Ingresar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Caja de Soporte Técnico Inferior -->
+                <div class="pcm-support-box">
+                    <div class="pcm-support-icon">
+                        <i class="bi bi-headset"></i>
+                    </div>
+                    <div class="text-start">
+                        <p class="pcm-support-text">
+                            ¿Necesita ayuda? <a href="#">contacte con el área de soporte.</a>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página Institucional (Escudo Perú + Logos PCM) -->
+    <footer class="container-fluid pb-4 text-end">
+        <div class="d-inline-flex align-items-center gap-3 bg-white p-2 rounded shadow-sm border border-light" style="opacity: 0.95;">
+            <!-- Escudo de Perú vectorizado simple -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="6" height="18" fill="#D91E18"/>
+                <rect x="16" y="3" width="6" height="18" fill="#D91E18"/>
+                <rect x="8" y="3" width="8" height="18" fill="white"/>
+                <circle cx="12" cy="12" r="5" fill="#E2B13C" stroke="#D91E18" stroke-width="2"/>
+            </svg>
+            <div class="text-start border-start ps-2" style="font-size: 10px; line-height: 1.2; color: #4A5568;">
+                <div class="fw-bold text-danger">PERÚ</div>
+                <div>Presidencia<br>del Consejo de Ministros</div>
+            </div>
+            <div class="text-start border-start ps-2" style="font-size: 10px; line-height: 1.2; color: #4A5568;">
+                <div class="fw-bold">CEPLAN</div>
+                <div class="text-muted">Centro Nacional de<br>Planeamiento Estratégico</div>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- Toast flotante de Sesión Expirada (Figma) -->
+<div class="pcm-toast-expired" id="sessionExpiredToast">
+    <div class="pcm-toast-body">
+        <div class="pcm-toast-icon">
+            <i class="bi bi-info-circle-fill"></i>
+        </div>
+        <div class="text-start" style="font-size: 13px;">
+            Su sesión ha expirado debido a inactividad. Por favor, inicie sesión nuevamente.
+        </div>
+    </div>
+    <div class="pcm-toast-progress">
+        <div class="pcm-toast-progress-bar"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Control de tipo de documento (DNI o CE)
+        function setDocType(type) {
+            document.getElementById('tipoDocumentoInput').value = type;
+            
+            const tabDNI = document.getElementById('tabDNI');
+            const tabCE = document.getElementById('tabCE');
+            const docLabel = document.getElementById('documentoLabel');
+            const docInput = document.getElementById('documento');
+
+            if (type === 'DNI') {
+                tabDNI.classList.add('active');
+                tabCE.classList.remove('active');
+                docLabel.textContent = 'Usuario (DNI)';
+                docInput.placeholder = 'Ingresar DNI';
+            } else {
+                tabCE.classList.add('active');
+                tabDNI.classList.remove('active');
+                docLabel.textContent = 'Usuario (CE)';
+                docInput.placeholder = 'Ingresar CE';
+            }
+            validateForm();
+        }
+
+        // Mostrar / Ocultar Contraseña
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const passwordInput = document.getElementById('password');
+        const eyeIcon = document.getElementById('passwordEyeIcon');
+
+        togglePasswordBtn.addEventListener('click', function() {
+            const isPassword = passwordInput.getAttribute('type') === 'password';
+            passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+            eyeIcon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+
+        // Validación en tiempo real del formulario para habilitar el botón
+        const docInput = document.getElementById('documento');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function validateForm() {
+            const docValue = docInput.value.trim();
+            const passwordValue = passwordInput.value.trim();
+            const type = document.getElementById('tipoDocumentoInput').value;
+
+            // DNI requiere 8 dígitos numéricos, CE suele ser alfanumérico o numérico de 9 dígitos.
+            // Para simplificar: DNI exacto 8 números.
+            let isDocValid = false;
+            if (type === 'DNI') {
+                isDocValid = /^[0-9]{8}$/.test(docValue);
+            } else {
+                isDocValid = docValue.length >= 5; // Longitud mínima para CE
+            }
+
+            const isPasswordValid = passwordValue.length > 0;
+
+            if (isDocValid && isPasswordValid) {
+                submitBtn.removeAttribute('disabled');
+            } else {
+                submitBtn.setAttribute('disabled', 'true');
+            }
+        }
+
+        // Restringir entrada a solo números para DNI
+        docInput.addEventListener('input', function(e) {
+            const type = document.getElementById('tipoDocumentoInput').value;
+            if (type === 'DNI') {
+                // Eliminar cualquier caracter no numérico
+                this.value = this.value.replace(/[^0-9]/g, '');
+                // Limitar a 8 caracteres
+                if (this.value.length > 8) {
+                    this.value = this.value.slice(0, 8);
+                }
+            }
+            validateForm();
+        });
+
+        passwordInput.addEventListener('input', validateForm);
+
+        // Mostrar Toast si viene redirigido por inactividad
+        @if (ViewBag.SessionExpired == true)
+        {
+            <text>
+            const toast = document.getElementById('sessionExpiredToast');
+            toast.style.display = 'block';
+            
+            // Ocultar el Toast automáticamente después de 5 segundos
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.5s ease';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 500);
+            }, 5000);
+            </text>
+        }
+    </script>
+}

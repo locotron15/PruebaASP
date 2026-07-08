@@ -1,0 +1,190 @@
+@{
+    ViewData["Title"] = "Panel Admin - Crear Usuario";
+}
+
+<!-- Cabecera Institucional del Admin -->
+<header class="pcm-header">
+    <div class="logo-container">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="white"/>
+            <path d="M12 14C12 12.8954 12.8954 12 14 12H26C27.1046 12 28 12.8954 28 14V26C28 27.1046 27.1046 28 26 28H14C12.8954 28 12 27.1046 12 26V14Z" fill="#7A0F1A"/>
+            <path d="M16 23L19 17L21 21L24 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="d-flex flex-column text-start">
+            <span class="fw-bold leading-none" style="font-size: 15px; letter-spacing: 0.5px;">CEPLAN</span>
+            <span class="text-white-50" style="font-size: 9px;">Administración de Usuarios</span>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-white text-danger fw-semibold" style="font-size: 12px;">Rol: Administrador</span>
+        <a href="/Login/Logout" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right me-1"></i>Salir</a>
+    </div>
+</header>
+
+<div class="pcm-dashboard">
+    <!-- Menú Lateral (Sidebar) -->
+    <aside class="pcm-sidebar">
+        <button class="pcm-sidebar-btn" title="Menú"><i class="bi bi-list"></i></button>
+        <a href="#" class="pcm-sidebar-btn" title="Home"><i class="bi bi-house"></i></a>
+        <a href="/Admin/CrearUsuario" class="pcm-sidebar-btn active" title="Crear Usuarios"><i class="bi bi-person-plus-fill"></i></a>
+        <a href="/Admin/ListaUsuarios" class="pcm-sidebar-btn" title="Lista de Usuarios"><i class="bi bi-people-fill"></i></a>
+        <a href="/Login/Logout" class="pcm-sidebar-btn mt-auto" title="Cerrar Sesión"><i class="bi bi-box-arrow-right"></i></a>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="pcm-content">
+        <div class="container-fluid" style="max-width: 800px;">
+            
+            <div class="mb-4 text-start">
+                <h3 class="fw-bold mb-1">Registrar Nuevo Operador</h3>
+                <p class="text-secondary" style="font-size: 14px;">Completa la información para generar la URL de activación de la cuenta.</p>
+            </div>
+
+            <!-- Bloque de URL Generada (Éxito) -->
+            @if (ViewBag.ActivationUrl != null)
+            {
+                <div class="card border-0 shadow-sm p-4 mb-4" style="background-color: #ECFDF5; border-radius: 12px;">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="p-2 rounded-circle bg-success text-white" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-check-lg" style="font-size: 20px;"></i>
+                        </div>
+                        <div class="text-start flex-grow-1">
+                            <h5 class="fw-bold text-success-emphasis mb-1">¡Usuario Registrado!</h5>
+                            <p class="text-secondary mb-3" style="font-size: 13px;">Se ha registrado a <strong>@ViewBag.CreatedName</strong> en estado <span class="badge bg-warning text-dark">Pendiente</span>. Comparte la siguiente URL de activación para que pueda iniciar sesión:</p>
+                            
+                            <div class="input-group">
+                                <input type="text" class="form-control border-success-subtle bg-white font-monospace" style="font-size: 13px;" id="activationUrlField" value="@ViewBag.ActivationUrl" readonly />
+                                <button class="btn btn-success" type="button" id="copyBtn" onclick="copyActivationUrl()">
+                                    <i class="bi bi-clipboard me-1"></i> Copiar
+                                </button>
+                            </div>
+                            <div id="copySuccessMsg" class="text-success mt-1 fw-medium" style="font-size: 12px; display: none;">
+                                <i class="bi bi-check-circle-fill"></i> ¡Copiado al portapapeles!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Mensajes de Error -->
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-danger text-start py-2 px-3 mb-4" style="font-size: 14px; border-radius: 8px;" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Error
+                </div>
+            }
+
+            <!-- Tarjeta con el Formulario -->
+            <div class="card profile-card p-4 text-start">
+                <form method="post" action="/Admin/CrearUsuario" id="createUserForm">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        
+                        <!-- Tipo de Documento -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Tipo de Documento</label>
+                            <select class="form-select" name="tipoDocumento" id="tipoDocumento" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;">
+                                <option value="DNI">DNI (Perú)</option>
+                                <option value="CE">CE (Extranjería)</option>
+                            </select>
+                        </div>
+
+                        <!-- Número de Documento (DNI/CE) -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Documento de Identidad (Usuario)</label>
+                            <input type="text" class="form-control" name="documento" id="documento" placeholder="Ej. 07079879" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" required />
+                        </div>
+
+                        <!-- Contraseña Inicial -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Contraseña Inicial</label>
+                            <input type="password" class="form-control" name="password" id="password" placeholder="Mínimo 6 caracteres" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" required />
+                        </div>
+
+                        <hr class="my-4 text-black-50">
+
+                        <!-- Nombres -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Nombres</label>
+                            <input type="text" class="form-control" name="nombres" placeholder="Ej. July Camila" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" required />
+                        </div>
+
+                        <!-- Primer Apellido -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Primer Apellido</label>
+                            <input type="text" class="form-control" name="primerApellido" placeholder="Ej. Mendoza" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" required />
+                        </div>
+
+                        <!-- Segundo Apellido -->
+                        <div class="col-md-4">
+                            <label class="profile-field-label">Segundo Apellido</label>
+                            <input type="text" class="form-control" name="segundoApellido" placeholder="Ej. Quispe" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" required />
+                        </div>
+
+                        <!-- Cargo -->
+                        <div class="col-md-6">
+                            <label class="profile-field-label">Cargo (Opcional)</label>
+                            <input type="text" class="form-control" name="cargo" placeholder="Ej. Administrador de Recursos" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" />
+                        </div>
+
+                        <!-- Entidad -->
+                        <div class="col-md-6">
+                            <label class="profile-field-label">Entidad (Opcional)</label>
+                            <input type="text" class="form-control" name="entidad" placeholder="Ej. 011 Ministerio de Salud" style="padding: 10px 14px; font-size: 14px; border-radius: 6px;" />
+                        </div>
+
+                    </div>
+
+                    <!-- Botón Enviar -->
+                    <div class="mt-4 text-end">
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold" style="border-radius: 8px; background-color: var(--pcm-blue); border-color: var(--pcm-blue);">
+                            <i class="bi bi-person-plus me-1"></i> Registrar y Crear Enlace
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        // Copiar URL al portapapeles
+        function copyActivationUrl() {
+            const urlField = document.getElementById('activationUrlField');
+            urlField.select();
+            urlField.setSelectionRange(0, 99999); // Para móviles
+            
+            navigator.clipboard.writeText(urlField.value).then(() => {
+                const successMsg = document.getElementById('copySuccessMsg');
+                successMsg.style.display = 'block';
+                setTimeout(() => {
+                    successMsg.style.display = 'none';
+                }, 3000);
+            });
+        }
+
+        // Validación en DNI para que sea numérico
+        const docInput = document.getElementById('documento');
+        const docType = document.getElementById('tipoDocumento');
+
+        docInput.addEventListener('input', function() {
+            if (docType.value === 'DNI') {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value.length > 8) {
+                    this.value = this.value.slice(0, 8);
+                }
+            }
+        });
+
+        docType.addEventListener('change', function() {
+            docInput.value = '';
+            if (this.value === 'DNI') {
+                docInput.placeholder = 'Ej. 07079879';
+            } else {
+                docInput.placeholder = 'Ej. CE1234567';
+            }
+        });
+    </script>
+}

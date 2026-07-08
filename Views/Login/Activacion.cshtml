@@ -1,0 +1,85 @@
+@model PruebaASP.Models.Usuario
+@{
+    ViewData["Title"] = "Activación de Cuenta";
+}
+
+<div class="auth-bg min-vh-100 d-flex flex-column justify-content-between">
+    <!-- Cabecera Institucional (Figma) -->
+    <header class="pcm-header">
+        <div class="logo-container">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="40" height="40" rx="8" fill="white"/>
+                <path d="M12 14C12 12.8954 12.8954 12 14 12H26C27.1046 12 28 12.8954 28 14V26C28 27.1046 27.1046 28 26 28H14C12.8954 28 12 27.1046 12 26V14Z" fill="#7A0F1A"/>
+                <path d="M16 23L19 17L21 21L24 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="d-flex flex-column text-start">
+                <span class="fw-bold leading-none" style="font-size: 15px; letter-spacing: 0.5px;">CEPLAN</span>
+                <span class="text-white-50" style="font-size: 9px;">Centro Nacional de Planeamiento Estratégico</span>
+            </div>
+        </div>
+        <a class="help-icon" title="Ayuda">?</a>
+    </header>
+
+    <!-- Cuerpo de Activación -->
+    <main class="container my-auto">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5 col-xl-4">
+                
+                <!-- Tarjeta de Activación Exitoso -->
+                <div class="card pcm-card p-5 text-center mb-4">
+                    
+                    <!-- Icono Ilustrativo del Cohete con Check (Figma) -->
+                    <div class="d-flex justify-content-center mb-4">
+                        <div class="position-relative d-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background-color: #FFF0F2; border-radius: 50%; border: 2px dashed #F87171;">
+                            <i class="bi bi-rocket-takeoff-fill" style="font-size: 34px; color: #DC2626;"></i>
+                            <div class="position-absolute rounded-circle bg-success d-flex align-items-center justify-content-center" style="width: 22px; height: 22px; bottom: 2px; right: 2px; border: 2px solid white;">
+                                <i class="bi bi-check-lg text-white" style="font-size: 13px;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mensajes del Figma -->
+                    <h4 class="fw-bold mb-3" style="font-size: 20px;">¡Bienvenida, @Model.Nombres!</h4>
+                    
+                    <p class="text-secondary mb-2" style="font-size: 14px;">
+                        Su cuenta en el aplicativo X está activada.
+                    </p>
+                    <p class="text-secondary mb-4" style="font-size: 14px;">
+                        Ya puede iniciar sesión.
+                    </p>
+
+                    <!-- Formulario POST para confirmar y redirigir -->
+                    <form method="post" action="/Login/ConfirmarActivacion">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="token" value="@Model.TokenActivacion" />
+                        <button type="submit" class="btn-pcm-primary">
+                            Iniciar sesión
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Pie de Página Institucional -->
+    <footer class="container-fluid pb-4 text-end">
+        <div class="d-inline-flex align-items-center gap-3 bg-white p-2 rounded shadow-sm border border-light" style="opacity: 0.95;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="3" width="6" height="18" fill="#D91E18"/>
+                <rect x="16" y="3" width="6" height="18" fill="#D91E18"/>
+                <rect x="8" y="3" width="8" height="18" fill="white"/>
+                <circle cx="12" cy="12" r="5" fill="#E2B13C" stroke="#D91E18" stroke-width="2"/>
+            </svg>
+            <div class="text-start border-start ps-2" style="font-size: 10px; line-height: 1.2; color: #4A5568;">
+                <div class="fw-bold text-danger">PERÚ</div>
+                <div>Presidencia<br>del Consejo de Ministros</div>
+            </div>
+            <div class="text-start border-start ps-2" style="font-size: 10px; line-height: 1.2; color: #4A5568;">
+                <div class="fw-bold">CEPLAN</div>
+                <div class="text-muted">Centro Nacional de<br>Planeamiento Estratégico</div>
+            </div>
+        </div>
+    </footer>
+</div>

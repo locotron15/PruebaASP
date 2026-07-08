@@ -1,0 +1,741 @@
+@model PruebaASP.Models.Usuario
+@{
+    ViewData["Title"] = "Perfil de Usuario";
+}
+
+@Html.AntiForgeryToken()
+
+<!-- Cabecera del Panel Operador (Figma) -->
+<header class="pcm-header">
+    <div class="logo-container">
+        <!-- Hamburguesa de Menú -->
+        <button class="btn btn-link text-white p-0 me-2" style="font-size: 20px;"><i class="bi bi-list"></i></button>
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="40" height="40" rx="8" fill="white"/>
+            <path d="M12 14C12 12.8954 12.8954 12 14 12H26C27.1046 12 28 12.8954 28 14V26C28 27.1046 27.1046 28 26 28H14C12.8954 28 12 27.1046 12 26V14Z" fill="#7A0F1A"/>
+            <path d="M16 23L19 17L21 21L24 15" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="d-flex flex-column text-start d-none d-sm-flex">
+            <span class="fw-bold leading-none" style="font-size: 14px; letter-spacing: 0.5px;">CEPLAN</span>
+            <span class="text-white-50" style="font-size: 8px;">Centro Nacional de Planeamiento Estratégico</span>
+        </div>
+        <span class="border-start border-white-50 ps-3 ms-2 d-none d-md-inline" style="font-size: 14px;">Gestión de usuarios</span>
+    </div>
+    
+    <!-- Lado derecho: Ayuda, Notificaciones y Usuario Autenticado -->
+    <div class="d-flex align-items-center gap-3">
+        <!-- Ayuda ? -->
+        <a class="help-icon me-2">?</a>
+        
+        <!-- Campana de Notificaciones con 9+ -->
+        <div class="position-relative me-2" style="cursor: pointer;">
+            <i class="bi bi-bell-fill" style="font-size: 20px;"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 9px; padding: 3px 6px;">
+                9+
+            </span>
+        </div>
+
+        <!-- Avatar y Datos Dinámicos del Usuario Logueado (Figma) -->
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-white text-secondary d-flex align-items-center justify-content-center" style="width: 32px; height: 32px; font-size: 16px;">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="text-start d-none d-md-block" style="line-height: 1.2;">
+                <div class="fw-semibold text-white" style="font-size: 13px;"><span id="headerNombreCorto">@Model.PrimerApellido @Model.SegundoApellido, @Model.Nombres</span></div>
+                <div class="text-white-50" style="font-size: 10px;">@Model.Rol</div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<div class="pcm-dashboard">
+    <!-- Menú Lateral (Sidebar) -->
+    <aside class="pcm-sidebar">
+        <button class="pcm-sidebar-btn" title="Menú"><i class="bi bi-list"></i></button>
+        <a href="#" class="pcm-sidebar-btn" title="Inicio"><i class="bi bi-house"></i></a>
+        <a href="#" class="pcm-sidebar-btn" title="Entidad"><i class="bi bi-bank"></i></a>
+        <a href="#" class="pcm-sidebar-btn active" title="Perfil de Usuario"><i class="bi bi-file-earmark-text-fill"></i></a>
+        <a href="#" class="pcm-sidebar-btn" title="Buscar"><i class="bi bi-search"></i></a>
+        <a href="/Login/Logout" class="pcm-sidebar-btn mt-auto" title="Cerrar Sesión"><i class="bi bi-box-arrow-right"></i></a>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="pcm-content">
+        <div class="container-fluid" style="max-width: 1000px;">
+            
+            <div class="text-start mb-3">
+                <span class="text-muted" style="font-size: 12px;">Perfil de usuario</span>
+                <h3 class="fw-bold mb-0">Perfil de usuario</h3>
+            </div>
+
+            <!-- Ficha del Perfil -->
+            <div class="profile-card text-start">
+                
+                <!-- Encabezado de la Ficha -->
+                <div class="d-flex flex-column flex-md-row align-items-center gap-4 mb-4 pb-4 border-bottom">
+                    <div class="profile-avatar-container">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="text-center text-md-start flex-grow-1">
+                        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
+                            <h4 class="fw-bold mb-0" style="font-size: 22px;"><span id="headerNombreCompleto">@Model.PrimerApellido @Model.SegundoApellido, @Model.Nombres</span></h4>
+                            <span class="badge-active">@Model.Estado</span>
+                        </div>
+                        <div class="text-secondary" style="font-size: 14px; font-weight: 500;">
+                            @Model.Cargo
+                        </div>
+                        <div class="text-muted" style="font-size: 13px;">
+                            @Model.Entidad
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabs del Perfil -->
+                <div class="profile-tabs d-flex">
+                    <button class="profile-tab active">Información básica</button>
+                    <button class="profile-tab" disabled>Responsabilidades</button>
+                    <button class="profile-tab" disabled>Historial de responsabilidades</button>
+                </div>
+
+                <!-- Notificación AJAX de Éxito -->
+                <div id="ajaxAlert" class="alert alert-success py-2 px-3 mb-4" style="font-size: 13px; display: none; border-radius: 8px;" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i><span>Datos actualizados.</span>
+                </div>
+
+                <!-- Formulario de Campos -->
+                <div class="row g-3">
+                    
+                    <!-- Nombres (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Nombres</label>
+                        <div class="profile-field-value editable" id="nombresReadContainer">
+                            <span id="nombresText">@Model.Nombres</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('nombres')" title="Editar nombres"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="nombresEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="nombresInput" value="@Model.Nombres" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('nombres')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('nombres')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Primer Apellido (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Primer Apellido</label>
+                        <div class="profile-field-value editable" id="primerApellidoReadContainer">
+                            <span id="primerApellidoText">@Model.PrimerApellido</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('primerApellido')" title="Editar primer apellido"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="primerApellidoEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="primerApellidoInput" value="@Model.PrimerApellido" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('primerApellido')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('primerApellido')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Segundo Apellido (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Segundo Apellido</label>
+                        <div class="profile-field-value editable" id="segundoApellidoReadContainer">
+                            <span id="segundoApellidoText">@Model.SegundoApellido</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('segundoApellido')" title="Editar segundo apellido"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="segundoApellidoEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="segundoApellidoInput" value="@Model.SegundoApellido" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('segundoApellido')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('segundoApellido')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Tipo Documento (Editable, select) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Tipo de Documento de Identidad</label>
+                        <div class="profile-field-value editable" id="tipoDocumentoReadContainer">
+                            <span id="tipoDocumentoText">@Model.TipoDocumento</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('tipoDocumento')" title="Editar tipo de documento"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="tipoDocumentoEditContainer" style="display: none;">
+                            <select class="form-select form-select-sm" id="tipoDocumentoInput" style="font-size: 14px;">
+                                <option value="DNI" selected="@(Model.TipoDocumento == "DNI")">DNI</option>
+                                <option value="CE" selected="@(Model.TipoDocumento == "CE")">CE</option>
+                            </select>
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('tipoDocumento')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('tipoDocumento')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- N° Documento (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">N° de Documento de Identidad</label>
+                        <div class="profile-field-value editable" id="documentoReadContainer">
+                            <span id="documentoText">@Model.DniOriginal</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('documento')" title="Editar número de documento"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="documentoEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="documentoInput" value="@Model.DniOriginal" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('documento')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('documento')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Fecha de Nacimiento (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Fecha de nacimiento</label>
+                        <div class="profile-field-value editable" id="fechaNacimientoReadContainer">
+                            <span id="fechaNacimientoText">@Model.FechaNacimiento</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('fechaNacimiento')" title="Editar fecha de nacimiento"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="fechaNacimientoEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="fechaNacimientoInput" value="@Model.FechaNacimiento" placeholder="dd / MM / yyyy" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('fechaNacimiento')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('fechaNacimiento')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Nacionalidad (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Nacionalidad</label>
+                        <div class="profile-field-value editable" id="nacionalidadReadContainer">
+                            <span id="nacionalidadText">@Model.Nacionalidad</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('nacionalidad')" title="Editar nacionalidad"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="nacionalidadEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="nacionalidadInput" value="@Model.Nacionalidad" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('nacionalidad')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('nacionalidad')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Sexo (Editable, select) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Sexo</label>
+                        <div class="profile-field-value editable" id="sexoReadContainer">
+                            <span id="sexoText">@Model.Sexo</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('sexo')" title="Editar sexo"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="sexoEditContainer" style="display: none;">
+                            <select class="form-select form-select-sm" id="sexoInput" style="font-size: 14px;">
+                                <option value="Femenino" selected="@(Model.Sexo == "Femenino")">Femenino</option>
+                                <option value="Masculino" selected="@(Model.Sexo == "Masculino")">Masculino</option>
+                            </select>
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('sexo')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('sexo')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Correo Electrónico Principal (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Correo electrónico principal</label>
+                        
+                        <!-- Vista de lectura -->
+                        <div class="profile-field-value editable" id="correoReadContainer">
+                            <span id="correoText">@Model.CorreoPrincipal</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEdit('correo')" title="Editar correo">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Vista de edición -->
+                        <div class="input-group" id="correoEditContainer" style="display: none;">
+                            <input type="email" class="form-control form-control-sm" id="correoInput" value="@Model.CorreoPrincipal" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="saveData()" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEdit('correo')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Correo Secundario (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Correo electrónico secundario (Opcional)</label>
+
+                        <!-- Vista de lectura -->
+                        <div class="profile-field-value editable" id="correoSecReadContainer">
+                            <span id="correoSecText">@Model.CorreoSecundario</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEdit('correoSec')" title="Editar correo secundario">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+
+                        <!-- Vista de edición -->
+                        <div class="input-group" id="correoSecEditContainer" style="display: none;">
+                            <input type="email" class="form-control form-control-sm" id="correoSecInput" value="@Model.CorreoSecundario" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="saveSecundarios()" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEdit('correoSec')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Teléfono Móvil (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Teléfono Móvil</label>
+                        
+                        <!-- Vista de lectura -->
+                        <div class="profile-field-value editable" id="telefonoReadContainer">
+                            <span id="telefonoText">@Model.TelefonoMovil</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEdit('telefono')" title="Editar teléfono">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+
+                        <!-- Vista de edición -->
+                        <div class="input-group" id="telefonoEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="telefonoInput" value="@Model.TelefonoMovil" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="saveData()" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEdit('telefono')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Teléfono Secundario (Editable, con Tipo) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Teléfono secundario (Opcional)</label>
+
+                        <!-- Vista de lectura -->
+                        <div class="profile-field-value editable" id="telefonoSecReadContainer">
+                            <span id="telefonoSecText">@(string.IsNullOrEmpty(Model.TelefonoSecundario) ? "" : $"{Model.TipoTelefonoSecundario}: {Model.TelefonoSecundario}")</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEdit('telefonoSec')" title="Editar teléfono secundario">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                        </div>
+
+                        <!-- Vista de edición -->
+                        <div class="input-group" id="telefonoSecEditContainer" style="display: none;">
+                            <select class="form-select form-select-sm" id="tipoTelefonoSecInput" style="max-width: 90px; font-size: 13px;">
+                                <option value="Móvil" selected="@(Model.TipoTelefonoSecundario == "Móvil")">Móvil</option>
+                                <option value="Fijo" selected="@(Model.TipoTelefonoSecundario == "Fijo")">Fijo</option>
+                            </select>
+                            <input type="text" class="form-control form-control-sm" id="telefonoSecInput" value="@Model.TelefonoSecundario" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="saveSecundarios()" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEdit('telefonoSec')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Tipo Contratación (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Tipo de Contratación</label>
+                        <div class="profile-field-value editable" id="tipoContratacionReadContainer">
+                            <span id="tipoContratacionText">@Model.TipoContratacion</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('tipoContratacion')" title="Editar tipo de contratación"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="tipoContratacionEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="tipoContratacionInput" value="@Model.TipoContratacion" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('tipoContratacion')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('tipoContratacion')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Fecha Contratación (Editable) -->
+                    <div class="col-md-4">
+                        <label class="profile-field-label">Fecha de contratación</label>
+                        <div class="profile-field-value editable" id="fechaContratacionReadContainer">
+                            <span id="fechaContratacionText">@Model.FechaContratacion</span>
+                            <button type="button" class="profile-edit-btn" onclick="enableEditBasico('fechaContratacion')" title="Editar fecha de contratación"><i class="bi bi-pencil"></i></button>
+                        </div>
+                        <div class="input-group" id="fechaContratacionEditContainer" style="display: none;">
+                            <input type="text" class="form-control form-control-sm" id="fechaContratacionInput" value="@Model.FechaContratacion" placeholder="dd / MM / yyyy" style="font-size: 14px;" />
+                            <button class="btn btn-sm btn-success" type="button" onclick="guardarCampoBasico('fechaContratacion')" title="Guardar"><i class="bi bi-check-lg"></i></button>
+                            <button class="btn btn-sm btn-secondary" type="button" onclick="disableEditBasico('fechaContratacion')" title="Cancelar"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Sección: Cambiar Contraseña -->
+                <div class="mt-4 pt-4 border-top">
+                    <h5 class="fw-bold mb-1" style="font-size: 16px;">Seguridad</h5>
+                    <p class="text-muted mb-3" style="font-size: 13px;">Cambia tu contraseña de acceso. Debe tener al menos 6 caracteres.</p>
+
+                    <!-- Notificación AJAX de resultado -->
+                    <div id="passwordAlert" class="alert py-2 px-3 mb-3" style="font-size: 13px; display: none; border-radius: 8px;" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="profile-field-label" for="passwordActualInput">Contraseña actual</label>
+                            <div class="pcm-input-group">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" class="pcm-form-control has-toggle" id="passwordActualInput" autocomplete="current-password" />
+                                <button type="button" class="pcm-password-toggle" onclick="togglePwd('passwordActualInput', this)"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="profile-field-label" for="passwordNuevaInput">Nueva contraseña</label>
+                            <div class="pcm-input-group">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" class="pcm-form-control has-toggle" id="passwordNuevaInput" autocomplete="new-password" />
+                                <button type="button" class="pcm-password-toggle" onclick="togglePwd('passwordNuevaInput', this)"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="profile-field-label" for="passwordConfirmarInput">Confirmar nueva contraseña</label>
+                            <div class="pcm-input-group">
+                                <i class="bi bi-lock"></i>
+                                <input type="password" class="pcm-form-control has-toggle" id="passwordConfirmarInput" autocomplete="new-password" />
+                                <button type="button" class="pcm-password-toggle" onclick="togglePwd('passwordConfirmarInput', this)"><i class="bi bi-eye"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mt-2">
+                        <button type="button" class="btn btn-pcm-gold" onclick="cambiarPassword()">Cambiar contraseña</button>
+                    </div>
+                </div>
+
+                <!-- Footer interno con logo Perú Gobierno -->
+                <div class="pcm-footer-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="3" width="6" height="18" fill="#D91E18"/>
+                        <rect x="16" y="3" width="6" height="18" fill="#D91E18"/>
+                        <rect x="8" y="3" width="8" height="18" fill="white"/>
+                        <circle cx="12" cy="12" r="5" fill="#E2B13C" stroke="#D91E18" stroke-width="2"/>
+                    </svg>
+                    <div class="text-start border-start ps-2" style="font-size: 10px; line-height: 1.2; color: #4A5568;">
+                        <div class="fw-bold text-danger">PERÚ</div>
+                        <div>Presidencia del Consejo de Ministros</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+</div>
+
+<!-- Modal de Inactividad (Figma - Pantalla 4) -->
+<div class="modal fade" id="inactivityModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="inactivityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+            <div class="modal-body p-4 text-start">
+                <div class="d-flex align-items-start gap-3">
+                    <!-- Icono advertencia amarillo -->
+                    <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; flex-shrink: 0;">
+                        <i class="bi bi-exclamation-triangle-fill" style="font-size: 22px;"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold mb-2" id="inactivityModalLabel">Su sesión está a punto de expirar</h5>
+                        <p class="text-secondary mb-4" style="font-size: 14px; line-height: 1.5;">
+                            Por seguridad, su sesión expirará en <strong class="text-danger" id="countdownLabel">49</strong> segundos. Para continuar, seleccione "Extender sesión".
+                        </p>
+                        
+                        <div class="text-end">
+                            <button type="button" class="btn btn-pcm-gold" onclick="extendSession()">
+                                Extender sesión
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Si el servidor responde 401 (cuenta desactivada por el Admin mientras navegábamos),
+        // redirige al Login en vez de mostrar un error de conexión genérico.
+        function manejarSesionInvalida(xhr) {
+            if (xhr.status === 401) {
+                window.location.href = '/Login';
+                return true;
+            }
+            return false;
+        }
+
+        // --- 1. EDICIÓN EN VIVO CON AJAX ---
+        function enableEdit(field) {
+            document.getElementById(field + 'ReadContainer').style.display = 'none';
+            document.getElementById(field + 'EditContainer').style.display = 'flex';
+            document.getElementById(field + 'Input').focus();
+        }
+
+        function disableEdit(field) {
+            document.getElementById(field + 'ReadContainer').style.display = 'flex';
+            document.getElementById(field + 'EditContainer').style.display = 'none';
+            // Revertimos el input al valor actual (solo aplica a campos de un solo input)
+            const input = document.getElementById(field + 'Input');
+            const text = document.getElementById(field + 'Text');
+            if (input && text && field !== 'telefonoSec') {
+                input.value = text.textContent;
+            }
+        }
+
+        // --- 1A. EDICIÓN EN VIVO DE "INFORMACIÓN BÁSICA" (campos genéricos) ---
+        function enableEditBasico(field) {
+            document.getElementById(field + 'ReadContainer').style.display = 'none';
+            document.getElementById(field + 'EditContainer').style.display = 'flex';
+            document.getElementById(field + 'Input').focus();
+        }
+
+        function disableEditBasico(field) {
+            document.getElementById(field + 'ReadContainer').style.display = 'flex';
+            document.getElementById(field + 'EditContainer').style.display = 'none';
+            const input = document.getElementById(field + 'Input');
+            const text = document.getElementById(field + 'Text');
+            if (input && text) {
+                input.value = text.textContent;
+            }
+        }
+
+        function guardarCampoBasico(field) {
+            const input = document.getElementById(field + 'Input');
+            const nuevoValor = input.value.trim();
+
+            $.ajax({
+                url: '/Home/ActualizarCampoBasico',
+                type: 'POST',
+                data: {
+                    campo: field,
+                    valor: nuevoValor,
+                    __RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                success: function(response) {
+                    if (response.success) {
+                        document.getElementById(field + 'Text').textContent = response.valor;
+                        disableEditBasico(field);
+
+                        // Mantener sincronizado el nombre mostrado en las cabeceras (Apellidos, Nombres)
+                        if (field === 'nombres' || field === 'primerApellido' || field === 'segundoApellido') {
+                            const nombres = document.getElementById('nombresText').textContent;
+                            const primerApellido = document.getElementById('primerApellidoText').textContent;
+                            const segundoApellido = document.getElementById('segundoApellidoText').textContent;
+                            document.getElementById('headerNombreCorto').textContent = `${primerApellido} ${segundoApellido}, ${nombres}`;
+                            document.getElementById('headerNombreCompleto').textContent = `${primerApellido} ${segundoApellido}, ${nombres}`;
+                        }
+
+                        const alertBox = document.getElementById('ajaxAlert');
+                        alertBox.querySelector('span').textContent = response.message;
+                        alertBox.style.display = 'block';
+                        setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    if (manejarSesionInvalida(xhr)) return;
+                    alert("Error de conexión al servidor SQL Server.");
+                }
+            });
+        }
+
+        function saveData() {
+            const nuevoCorreo = document.getElementById('correoInput').value.trim();
+            const nuevoTelefono = document.getElementById('telefonoInput').value.trim();
+
+            // Petición AJAX POST
+            $.ajax({
+                url: '/Home/ActualizarDatos',
+                type: 'POST',
+                data: {
+                    correo: nuevoCorreo,
+                    telefono: nuevoTelefono,
+                    __RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                success: function(response) {
+                    if (response.success) {
+                        // Actualizar textos en la interfaz
+                        document.getElementById('correoText').textContent = nuevoCorreo;
+                        document.getElementById('telefonoText').textContent = nuevoTelefono;
+
+                        // Desactivar contenedores de edición
+                        document.getElementById('correoReadContainer').style.display = 'flex';
+                        document.getElementById('correoEditContainer').style.display = 'none';
+                        document.getElementById('telefonoReadContainer').style.display = 'flex';
+                        document.getElementById('telefonoEditContainer').style.display = 'none';
+
+                        // Mostrar alerta de éxito
+                        const alertBox = document.getElementById('ajaxAlert');
+                        alertBox.querySelector('span').textContent = response.message;
+                        alertBox.style.display = 'block';
+                        
+                        setTimeout(() => {
+                            alertBox.style.display = 'none';
+                        }, 4000);
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    if (manejarSesionInvalida(xhr)) return;
+                    alert("Error de conexión al servidor SQL Server.");
+                }
+            });
+        }
+
+        function saveSecundarios() {
+            const nuevoCorreoSec = document.getElementById('correoSecInput').value.trim();
+            const nuevoTelefonoSec = document.getElementById('telefonoSecInput').value.trim();
+            const tipoTelefonoSec = document.getElementById('tipoTelefonoSecInput').value;
+
+            $.ajax({
+                url: '/Home/ActualizarDatosSecundarios',
+                type: 'POST',
+                data: {
+                    correoSecundario: nuevoCorreoSec,
+                    telefonoSecundario: nuevoTelefonoSec,
+                    tipoTelefonoSecundario: tipoTelefonoSec,
+                    __RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                success: function(response) {
+                    if (response.success) {
+                        document.getElementById('correoSecText').textContent = nuevoCorreoSec;
+                        document.getElementById('telefonoSecText').textContent = nuevoTelefonoSec ? (tipoTelefonoSec + ': ' + nuevoTelefonoSec) : '';
+
+                        disableEdit('correoSec');
+                        disableEdit('telefonoSec');
+
+                        const alertBox = document.getElementById('ajaxAlert');
+                        alertBox.querySelector('span').textContent = response.message;
+                        alertBox.style.display = 'block';
+
+                        setTimeout(() => {
+                            alertBox.style.display = 'none';
+                        }, 4000);
+                    } else {
+                        alert("Error: " + response.message);
+                    }
+                },
+                error: function(xhr) {
+                    if (manejarSesionInvalida(xhr)) return;
+                    alert("Error de conexión al servidor SQL Server.");
+                }
+            });
+        }
+
+
+        // --- 1B. CAMBIO DE CONTRASEÑA ---
+        function togglePwd(inputId, btn) {
+            const input = document.getElementById(inputId);
+            const icon = btn.querySelector('i');
+            const isPassword = input.getAttribute('type') === 'password';
+            input.setAttribute('type', isPassword ? 'text' : 'password');
+            icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+        }
+
+        function cambiarPassword() {
+            const passwordActual = document.getElementById('passwordActualInput').value;
+            const passwordNueva = document.getElementById('passwordNuevaInput').value;
+            const confirmarPassword = document.getElementById('passwordConfirmarInput').value;
+            const alertBox = document.getElementById('passwordAlert');
+
+            $.ajax({
+                url: '/Home/CambiarPassword',
+                type: 'POST',
+                data: {
+                    passwordActual: passwordActual,
+                    passwordNueva: passwordNueva,
+                    confirmarPassword: confirmarPassword,
+                    __RequestVerificationToken: document.querySelector('input[name="__RequestVerificationToken"]').value
+                },
+                success: function(response) {
+                    alertBox.className = 'alert py-2 px-3 mb-3 ' + (response.success ? 'alert-success' : 'alert-danger');
+                    alertBox.textContent = response.message;
+                    alertBox.style.display = 'block';
+
+                    if (response.success) {
+                        document.getElementById('passwordActualInput').value = '';
+                        document.getElementById('passwordNuevaInput').value = '';
+                        document.getElementById('passwordConfirmarInput').value = '';
+                        setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
+                    }
+                },
+                error: function(xhr) {
+                    if (manejarSesionInvalida(xhr)) return;
+                    alertBox.className = 'alert py-2 px-3 mb-3 alert-danger';
+                    alertBox.textContent = 'Error de conexión al servidor SQL Server.';
+                    alertBox.style.display = 'block';
+                }
+            });
+        }
+
+        // --- 2. CONTROL DE INACTIVIDAD (JS + MODAL + EXPIRACIÓN) ---
+        
+        // Configuraciones de tiempo (en segundos)
+        const TOTAL_TIMEOUT = 20 * 60; // 20 minutos (1200 seg)
+        const WARNING_TIME = 49;       // 49 segundos antes
+        const TRIGGER_MODAL_AT = TOTAL_TIMEOUT - WARNING_TIME; // Segundo 1151 de inactividad
+
+        let secondsInactive = 0;
+        let countdownValue = WARNING_TIME;
+        let inactivityInterval;
+        let countdownInterval;
+        let modalInstance = null;
+
+        // Elementos DOM
+        const countdownLabel = document.getElementById('countdownLabel');
+
+        // Inicializar el Modal de Bootstrap
+        document.addEventListener('DOMContentLoaded', () => {
+            modalInstance = new bootstrap.Modal(document.getElementById('inactivityModal'), {
+                backdrop: 'static',
+                keyboard: false
+            });
+            
+            // Iniciar el temporizador
+            resetInactivityTimer();
+            inactivityInterval = setInterval(checkInactivity, 1000);
+        });
+
+        // Reinicia el contador de inactividad al detectar actividad del usuario
+        function resetInactivityTimer() {
+            secondsInactive = 0;
+        }
+
+        // Eventos que representan actividad del usuario
+        const activityEvents = ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'];
+        activityEvents.forEach(evt => {
+            document.addEventListener(evt, resetInactivityTimer, true);
+        });
+
+        // Revisa cada segundo la inactividad
+        function checkInactivity() {
+            secondsInactive++;
+            
+            // Si llega al momento de mostrar el modal (19 minutos y 11 segundos)
+            if (secondsInactive === TRIGGER_MODAL_AT) {
+                // Detener rastreo de actividad para evitar que cierren el modal solo moviendo el mouse
+                activityEvents.forEach(evt => {
+                    document.removeEventListener(evt, resetInactivityTimer, true);
+                });
+                
+                // Abrir el modal flotante
+                modalInstance.show();
+                
+                // Iniciar la cuenta regresiva de 49 segundos
+                countdownValue = WARNING_TIME;
+                countdownLabel.textContent = countdownValue;
+                
+                clearInterval(countdownInterval);
+                countdownInterval = setInterval(runCountdown, 1000);
+            }
+        }
+
+        // Cuenta regresiva del modal
+        function runCountdown() {
+            countdownValue--;
+            countdownLabel.textContent = countdownValue;
+            
+            if (countdownValue <= 0) {
+                clearInterval(countdownInterval);
+                clearInterval(inactivityInterval);
+                modalInstance.hide();
+                // Redirigir por expiración
+                window.location.href = "/Login?sessionExpired=true";
+            }
+        }
+
+        // Función del botón dorado para Extender la Sesión
+        function extendSession() {
+            // Ocultar modal
+            modalInstance.hide();
+            
+            // Detener cuenta regresiva
+            clearInterval(countdownInterval);
+            
+            // Volver a escuchar eventos de actividad
+            resetInactivityTimer();
+            activityEvents.forEach(evt => {
+                document.addEventListener(evt, resetInactivityTimer, true);
+            });
+            
+            // Pequeño heartbeat opcional al servidor para renovar la cookie
+            $.get('/Home/Index');
+        }
+
+    </script>
+}
